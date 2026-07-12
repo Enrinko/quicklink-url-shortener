@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    name: Lint, static analysis, tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare environment
+        run: cp .env.example .env
+
+      - name: Build dev image
+        run: docker compose build app
+
+      - name: Start stack (app + db + redis)
+        run: docker compose up -d --wait app db redis
+
+      - name: Code style (Pint)
+        run: docker compose exec -T app ./vendor/bin/pint --test
+
+      - name: Static analysis (Larastan)
+        run: docker compose exec -T app ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Tests (Pest)
+        run: docker compose exec -T app php artisan test
+
+      - name: Dependency audit
+        run: docker compose exec -T app composer audit
+
+      - name: Stack logs on failure
+        if: failure()
+        run: docker compose logs
+
+  prod-image:
+    name: Production image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build prod target
+        run: docker build --target prod -t quicklink:prod .
