@@ -20,6 +20,11 @@ WORKDIR /var/www/html
 ########################################
 FROM base AS dev
 
+# OPcache revalidation over Windows/macOS bind mounts is unreliable (stale
+# timestamps after mount hiccups produce blank 500s); dev runs without it.
+# The prod stage keeps OPcache on - code is baked into the image there.
+RUN echo "opcache.enable=0" > /usr/local/etc/php/conf.d/zz-dev-opcache.ini
+
 RUN apk add --no-cache git unzip
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
