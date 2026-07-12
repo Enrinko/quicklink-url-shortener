@@ -45,7 +45,18 @@ services:
     volumes:
       - ./:/app
       - node_modules:/app/node_modules
-    command: ["sh", "-c", "npm ci --no-audit --no-fund && npm run build"]
+    environment:
+      FORCE_BUILD: ${FORCE_BUILD:-0}
+    # Builds the Vite bundle once; later `up` runs skip the build when a
+    # manifest is already present (force a rebuild with `make assets`).
+    command:
+      - sh
+      - -c
+      - >
+        if [ "$$FORCE_BUILD" = "1" ] || [ ! -f public/build/manifest.json ];
+        then npm install --no-audit --no-fund && npm run build;
+        else echo "[assets] public/build present - skipping (make assets to rebuild)";
+        fi
     restart: "no"
 
   nginx:

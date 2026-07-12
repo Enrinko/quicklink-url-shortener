@@ -16,4 +16,8 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
+    ->beforeEach(function (): void {
+        // PHP tests never depend on the built Vite bundle.
+        $this->withoutVite();
+    })
     ->in('Feature');

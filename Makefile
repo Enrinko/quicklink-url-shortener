@@ -41,8 +41,8 @@ audit: ## Dependency vulnerability audit
 fresh: ## Drop and re-run all migrations
 	docker compose exec -T app php artisan migrate:fresh --force
 
-assets: ## Rebuild frontend assets
-	docker compose run --rm assets
+assets: ## Force-rebuild frontend assets
+	docker compose run --rm -e FORCE_BUILD=1 assets
 
 tinker:
 	docker compose exec app php artisan tinker
