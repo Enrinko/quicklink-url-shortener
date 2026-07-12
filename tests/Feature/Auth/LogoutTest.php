@@ -33,6 +33,11 @@ it('rejects logout with a revoked token', function () {
     $token = $user->createToken('api')->plainTextToken;
 
     $this->withToken($token)->postJson('/api/v1/auth/logout')->assertNoContent();
+
+    // The guard caches the resolved user within a single test; reset it so the
+    // second call re-authenticates from scratch like a real HTTP request would.
+    $this->app['auth']->forgetGuards();
+
     $this->withToken($token)->postJson('/api/v1/auth/logout')->assertUnauthorized();
 });
 
