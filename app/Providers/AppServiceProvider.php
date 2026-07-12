@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\ShortCodeGenerator;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -15,7 +16,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(
+            ShortCodeGenerator::class,
+            fn (): ShortCodeGenerator => new ShortCodeGenerator((int) config('shortlink.code_length')),
+        );
     }
 
     /**
