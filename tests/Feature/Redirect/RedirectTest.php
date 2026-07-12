@@ -2,8 +2,10 @@
 
 use App\Jobs\RecordLinkVisit;
 use App\Models\Link;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Laravel\Sanctum\Sanctum;
 
 it('redirects to the original url', function () {
     $link = Link::factory()->create([
@@ -95,12 +97,12 @@ it('serves the second redirect from cache without touching the database', functi
 it('stops redirecting immediately after the link is deleted', function () {
     Queue::fake();
 
-    $user = \App\Models\User::factory()->create();
+    $user = User::factory()->create();
     $link = Link::factory()->for($user)->create();
 
     $this->get("/r/{$link->code}")->assertStatus(302); // warms the cache
 
-    \Laravel\Sanctum\Sanctum::actingAs($user);
+    Sanctum::actingAs($user);
     $this->deleteJson("/api/v1/links/{$link->id}")->assertNoContent();
 
     $this->get("/r/{$link->code}")->assertNotFound();

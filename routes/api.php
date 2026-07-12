@@ -16,5 +16,6 @@ Route::prefix('v1')->group(function (): void {
 
         Route::apiResource('links', LinkController::class)
             ->only(['index', 'store', 'show', 'destroy']);
+        Route::get('links/{link}/stats', [LinkController::class, 'stats']);
     });
 });

@@ -12,7 +12,10 @@ class LinkService
 {
     private const int MAX_CODE_ATTEMPTS = 5;
 
-    public function __construct(private readonly ShortCodeGenerator $codes) {}
+    public function __construct(
+        private readonly ShortCodeGenerator $codes,
+        private readonly LinkResolver $resolver,
+    ) {}
 
     /**
      * Create a short link, retrying on the (astronomically rare) code collision.
@@ -41,5 +44,8 @@ class LinkService
     public function delete(Link $link): void
     {
         $link->delete();
+
+        // Evict the redirect cache so the code stops resolving immediately.
+        $this->resolver->forget($link->code);
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Links\IndexLinksRequest;
 use App\Http\Requests\Links\StoreLinkRequest;
 use App\Http\Resources\LinkResource;
+use App\Http\Resources\LinkStatsResource;
 use App\Models\Link;
 use App\Models\User;
 use App\Services\LinkService;
@@ -57,6 +58,16 @@ class LinkController extends Controller
         Gate::authorize('view', $link);
 
         return LinkResource::make($link);
+    }
+
+    /**
+     * Visit statistics for a link (count + last visit).
+     */
+    public function stats(Link $link): LinkStatsResource
+    {
+        Gate::authorize('view', $link);
+
+        return LinkStatsResource::make($link);
     }
 
     public function destroy(Link $link): Response
