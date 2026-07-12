@@ -5,9 +5,10 @@
 ########################################
 FROM php:8.5-fpm-alpine AS base
 
+# Zend OPcache already ships enabled in php:8.5; only pdo_pgsql and pcntl need compiling.
 RUN apk add --no-cache postgresql-libs \
     && apk add --no-cache --virtual .build-deps postgresql-dev linux-headers \
-    && docker-php-ext-install -j"$(nproc)" pdo_pgsql pcntl opcache \
+    && docker-php-ext-install -j"$(nproc)" pdo_pgsql pcntl \
     && apk del .build-deps
 
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/zz-app.ini
