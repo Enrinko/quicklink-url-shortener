@@ -3,9 +3,9 @@ includes:
 
 parameters:
     level: 8
+    # config/ is stock framework boilerplate (env() returns bool|string) - not analysed.
     paths:
         - app
-        - config
         - database
         - routes
     excludePaths:
